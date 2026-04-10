@@ -1,5 +1,5 @@
 name: sci_calculator
-description: Scientific Calculator App
+description: Hadi's Calculator App
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -17,3 +17,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/images/hadi.jpg

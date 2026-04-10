@@ -19,7 +19,7 @@ class DisplayPanel extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFF12122A),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withOpacity(0.06)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
@@ -30,7 +30,7 @@ class DisplayPanel extends StatelessWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-                color: Colors.white.withOpacity(0.4), fontSize: 15),
+                color: Colors.white.withValues(alpha: 0.4), fontSize: 15),
           ),
           const SizedBox(height: 8),
           FittedBox(

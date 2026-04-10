@@ -8,6 +8,7 @@ class CalcButton extends StatefulWidget {
   final VoidCallback onTap;
   final int flex;
   final double? fontSize;
+  final bool compact;
 
   const CalcButton({
     super.key,
@@ -16,6 +17,7 @@ class CalcButton extends StatefulWidget {
     required this.onTap,
     this.flex = 1,
     this.fontSize,
+    this.compact = false,
   });
 
   @override
@@ -32,40 +34,53 @@ class _CalcButtonState extends State<CalcButton>
     super.initState();
     _ctrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 80));
-    _scale = Tween(begin: 1.0, end: 0.92).animate(
-        CurvedAnimation(parent: _ctrl, curve: Curves.easeOut));
+    _scale = Tween(begin: 1.0, end: 0.92)
+        .animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeOut));
   }
 
   @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
+  void dispose() { _ctrl.dispose(); super.dispose(); }
 
   Color get _bg {
     switch (widget.type) {
-      case BtnType.op:  return const Color(0xFF1565C0);
-      case BtnType.fn:  return const Color(0xFF2A2A40);
-      case BtnType.eq:  return const Color(0xFF0D47A1);
-      case BtnType.sci: return const Color(0xFF1A1A35);
-      case BtnType.num: return const Color(0xFF1E1E30);
+      case BtnType.op:  return const Color(0xFF1565C0).withValues(alpha: 0.75);
+      case BtnType.fn:  return Colors.white.withValues(alpha: 0.15);
+      case BtnType.eq:  return const Color(0xFF0D47A1).withValues(alpha: 0.85);
+      case BtnType.sci: return Colors.white.withValues(alpha: 0.12);
+      case BtnType.num: return Colors.white.withValues(alpha: 0.13);
     }
   }
 
   Color get _fg {
     switch (widget.type) {
-      case BtnType.op:  return Colors.white;
-      case BtnType.fn:  return const Color(0xFF90CAF9);
-      case BtnType.eq:  return Colors.white;
-      case BtnType.sci: return const Color(0xFFCE93D8);
-      case BtnType.num: return Colors.white;
+      case BtnType.op:  return const Color(0xFF0D1B2A);
+      case BtnType.fn:  return const Color(0xFF0A1628);
+      case BtnType.eq:  return const Color(0xFF0D1B2A);
+      case BtnType.sci: return const Color(0xFF1A0A2E);
+      case BtnType.num: return const Color(0xFF0D0D1A);
     }
   }
 
+  Border get _border => Border.all(
+      color: Colors.white.withValues(alpha: 0.20), width: 0.5);
+
   @override
   Widget build(BuildContext context) {
+    // compact mode: tighter padding, smaller radius, smaller font
+    final double radius = widget.compact ? 10 : 16;
+    final double pad    = widget.compact ? 2  : 4;
+
+    double labelSize;
+    if (widget.fontSize != null) {
+      labelSize = widget.fontSize!;
+    } else if (widget.compact) {
+      labelSize = widget.type == BtnType.sci ? 13 : 20;
+    } else {
+      labelSize = widget.type == BtnType.sci ? 17 : 28;
+    }
+
     return Padding(
-      padding: const EdgeInsets.all(4),
+      padding: EdgeInsets.all(pad),
       child: ScaleTransition(
         scale: _scale,
         child: GestureDetector(
@@ -76,23 +91,20 @@ class _CalcButtonState extends State<CalcButton>
           child: Container(
             decoration: BoxDecoration(
               color: _bg,
-              borderRadius: BorderRadius.circular(16),
-              border: widget.type == BtnType.sci
-                  ? Border.all(
-                      color: const Color(0xFF6A0DAD).withOpacity(0.3),
-                      width: 0.5)
-                  : null,
+              borderRadius: BorderRadius.circular(radius),
+              border: _border,
             ),
             child: Center(
               child: Text(
                 widget.label,
                 style: TextStyle(
                   color: _fg,
-                  fontSize: widget.fontSize ??
-                      (widget.type == BtnType.sci ? 13 : 22),
-                  fontWeight: widget.type == BtnType.num
-                      ? FontWeight.w400
-                      : FontWeight.w600,
+                  fontSize: labelSize,
+                  fontWeight: FontWeight.w900,
+                  shadows: const [
+                    Shadow(color: Colors.white30, blurRadius: 2,
+                        offset: Offset(0, 1)),
+                  ],
                 ),
               ),
             ),
