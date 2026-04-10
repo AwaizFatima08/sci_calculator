@@ -1,0 +1,224 @@
+import 'dart:math' as math;
+
+enum AngleMode { deg, rad }
+
+class CalculatorEngine {
+  String _expression = '';
+  String _display = '0';
+  String _result = '';
+  AngleMode angleMode = AngleMode.deg;
+  bool _justEvaluated = false;
+  final List<String> _history = [];
+
+  String get display => _display;
+  String get expression => _expression;
+  String get result => _result;
+  List<String> get history => List.unmodifiable(_history);
+
+  void input(String value) {
+    if (_justEvaluated) {
+      if (_isOperator(value) || value == ')') {
+        _expression = _result + value;
+      } else {
+        _expression = value;
+        _result = '';
+      }
+      _justEvaluated = false;
+    } else {
+      _expression += value;
+    }
+    _display = _expression;
+  }
+
+  void clear() {
+    _expression = '';
+    _display = '0';
+    _result = '';
+    _justEvaluated = false;
+  }
+
+  void backspace() {
+    if (_expression.isNotEmpty) {
+      final ops = ['sin(','cos(','tan(','asin(','acos(','atan(','log(','ln(','sqrt('];
+      for (final op in ops) {
+        if (_expression.endsWith(op)) {
+          _expression = _expression.substring(0, _expression.length - op.length);
+          _display = _expression.isEmpty ? '0' : _expression;
+          return;
+        }
+      }
+      _expression = _expression.substring(0, _expression.length - 1);
+      _display = _expression.isEmpty ? '0' : _expression;
+    }
+  }
+
+  void toggleSign() {
+    if (_expression.isNotEmpty) {
+      _expression = _expression.startsWith('-')
+          ? _expression.substring(1)
+          : '-$_expression';
+      _display = _expression;
+    }
+  }
+
+  void percentage() {
+    try {
+      final val = _evaluateExpression(_expression);
+      _expression = (val / 100).toString();
+      _display = _expression;
+    } catch (_) {}
+  }
+
+  String evaluate() {
+    if (_expression.isEmpty) return _display;
+    try {
+      final val = _evaluateExpression(_expression);
+      _result = _formatResult(val);
+      _history.insert(0, '$_expression = $_result');
+      if (_history.length > 50) _history.removeLast();
+      _display = _result;
+      _justEvaluated = true;
+      return _result;
+    } catch (e) {
+      _display = 'Error';
+      _justEvaluated = true;
+      return 'Error';
+    }
+  }
+
+  String _formatResult(double val) {
+    if (val.isNaN) return 'Error';
+    if (val.isInfinite) return val > 0 ? '∞' : '-∞';
+    if (val == val.roundToDouble() && val.abs() < 1e15) return val.toInt().toString();
+    if (val.abs() >= 1e12 || (val.abs() < 1e-6 && val != 0)) {
+      return val.toStringAsExponential(6);
+    }
+    String s = val.toStringAsFixed(10);
+    return s.replaceAll(RegExp(r'0+$'), '').replaceAll(RegExp(r'\.$'), '');
+  }
+
+  double _evaluateExpression(String expr) {
+    String e = expr
+        .replaceAll('×', '*').replaceAll('÷', '/').replaceAll('−', '-')
+        .replaceAll('π', math.pi.toString())
+        .replaceAll(RegExp(r'(?<![a-z])e(?![a-z])'), math.e.toString());
+    return _parseExpr(e.trim());
+  }
+
+  double _parseExpr(String e) {
+    final tokens = _tokenize(e);
+    int pos = 0;
+
+    double parseAddSub() {
+      double left = parseMulDiv();
+      while (pos < tokens.length && (tokens[pos] == '+' || tokens[pos] == '-')) {
+        final op = tokens[pos++];
+        final right = parseMulDiv();
+        left = op == '+' ? left + right : left - right;
+      }
+      return left;
+    }
+
+    double parseMulDiv() {
+      double left = parsePow();
+      while (pos < tokens.length && (tokens[pos] == '*' || tokens[pos] == '/')) {
+        final op = tokens[pos++];
+        final right = parsePow();
+        left = op == '*' ? left * right : left / right;
+      }
+      return left;
+    }
+
+    double parsePow() {
+      double base = parseUnary();
+      if (pos < tokens.length && tokens[pos] == '^') {
+        pos++;
+        final exp = parsePow();
+        return math.pow(base, exp).toDouble();
+      }
+      return base;
+    }
+
+    double parseUnary() {
+      if (pos < tokens.length && tokens[pos] == '-') { pos++; return -parsePrimary(); }
+      if (pos < tokens.length && tokens[pos] == '+') pos++;
+      return parsePrimary();
+    }
+
+    double parsePrimary() {
+      if (pos >= tokens.length) throw Exception('Unexpected end');
+      final tok = tokens[pos];
+      if (RegExp(r'^-?\d*\.?\d+$').hasMatch(tok)) { pos++; return double.parse(tok); }
+      if (tok == '(') {
+        pos++;
+        final val = parseAddSub();
+        if (pos < tokens.length && tokens[pos] == ')') pos++;
+        return val;
+      }
+      final funcs = <String, double Function(double)>{
+        'sin':  (x) => math.sin(_toRad(x)),
+        'cos':  (x) => math.cos(_toRad(x)),
+        'tan':  (x) => math.tan(_toRad(x)),
+        'asin': (x) => _fromRad(math.asin(x)),
+        'acos': (x) => _fromRad(math.acos(x)),
+        'atan': (x) => _fromRad(math.atan(x)),
+        'log':  (x) => math.log(x) / math.ln10,
+        'ln':   (x) => math.log(x),
+        'sqrt': (x) => math.sqrt(x),
+        'cbrt': (x) => math.pow(x, 1/3).toDouble(),
+        'abs':  (x) => x.abs(),
+        'floor':(x) => x.floorToDouble(),
+        'ceil': (x) => x.ceilToDouble(),
+        'exp':  (x) => math.exp(x),
+        'fact': (x) => _factorial(x.toInt()).toDouble(),
+      };
+      if (funcs.containsKey(tok)) {
+        pos++;
+        if (pos < tokens.length && tokens[pos] == '(') {
+          pos++;
+          final arg = parseAddSub();
+          if (pos < tokens.length && tokens[pos] == ')') pos++;
+          return funcs[tok]!(arg);
+        }
+      }
+      throw Exception('Unknown token: $tok');
+    }
+
+    return parseAddSub();
+  }
+
+  List<String> _tokenize(String e) {
+    final tokens = <String>[];
+    int i = 0;
+    while (i < e.length) {
+      if (e[i] == ' ') { i++; continue; }
+      const funcs = ['asin','acos','atan','sqrt','cbrt','abs','floor','ceil','exp','fact','log','ln','sin','cos','tan'];
+      bool matched = false;
+      for (final f in funcs) {
+        if (e.substring(i).startsWith(f)) {
+          tokens.add(f); i += f.length; matched = true; break;
+        }
+      }
+      if (matched) continue;
+      if (RegExp(r'[\d.]').hasMatch(e[i])) {
+        int j = i;
+        while (j < e.length && RegExp(r'[\d.]').hasMatch(e[j])) j++;
+        tokens.add(e.substring(i, j)); i = j; continue;
+      }
+      tokens.add(e[i]); i++;
+    }
+    return tokens;
+  }
+
+  double _toRad(double x) => angleMode == AngleMode.deg ? x * math.pi / 180 : x;
+  double _fromRad(double x) => angleMode == AngleMode.deg ? x * 180 / math.pi : x;
+
+  int _factorial(int n) {
+    if (n < 0) throw Exception('Negative factorial');
+    int r = 1;
+    for (int i = 2; i <= n; i++) r *= i;
+    return r;
+  }
+
+  bool _isOperator(String s) => ['+','-','*','/','^','×','÷'].contains(s);
+}
