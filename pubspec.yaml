@@ -1,5 +1,5 @@
-name: sci_calculator
-description: Hadi's Calculator App
+name: calc_canvas
+description: CalcCanvas - Your Personalized Calculator
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -9,13 +9,28 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
+  provider: ^6.1.2
+  image_picker: ^1.1.2
+  shared_preferences: ^2.3.2
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^3.0.0
+  hive_generator: ^2.0.1
+  build_runner: ^2.4.9
+  flutter_launcher_icons: ^0.14.1
 
 flutter:
   uses-material-design: true
   assets:
-    - assets/images/hadi.jpg
+    - assets/images/
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/images/app_logo.png"
+  min_sdk_android: 21
+  adaptive_icon_background: "#3D2C8D"
+  adaptive_icon_foreground: "assets/images/app_logo.png"

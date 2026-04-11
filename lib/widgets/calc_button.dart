@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../models/theme_settings.dart';
+import '../providers/theme_provider.dart';
 
 enum BtnType { num, op, fn, eq, sci }
 
@@ -39,44 +42,53 @@ class _CalcButtonState extends State<CalcButton>
   }
 
   @override
-  void dispose() { _ctrl.dispose(); super.dispose(); }
-
-  Color get _bg {
-    switch (widget.type) {
-      case BtnType.op:  return const Color(0xFF1565C0).withValues(alpha: 0.75);
-      case BtnType.fn:  return Colors.white.withValues(alpha: 0.15);
-      case BtnType.eq:  return const Color(0xFF0D47A1).withValues(alpha: 0.85);
-      case BtnType.sci: return Colors.white.withValues(alpha: 0.12);
-      case BtnType.num: return Colors.white.withValues(alpha: 0.13);
-    }
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
   }
 
-  Color get _fg {
-    switch (widget.type) {
-      case BtnType.op:  return const Color(0xFF0D1B2A);
-      case BtnType.fn:  return const Color(0xFF0A1628);
-      case BtnType.eq:  return const Color(0xFF0D1B2A);
-      case BtnType.sci: return const Color(0xFF1A0A2E);
-      case BtnType.num: return const Color(0xFF0D0D1A);
-    }
+  Color _bg(ThemeSettings t) {
+    final base = switch (widget.type) {
+      BtnType.op  => Color(t.operatorButtonColor),
+      BtnType.eq  => Color(t.equalButtonColor),
+      BtnType.sci => Color(t.scientificButtonColor),
+      BtnType.fn  => Colors.white,
+      BtnType.num => Color(t.numberButtonColor),
+    };
+    return base.withValues(alpha: t.buttonOpacity);
   }
 
-  Border get _border => Border.all(
-      color: Colors.white.withValues(alpha: 0.20), width: 0.5);
+  Color _fg(ThemeSettings t) {
+    return switch (widget.type) {
+      BtnType.op  => Color(t.operatorLabelColor),
+      BtnType.fn  => Colors.white,
+      BtnType.eq  => Colors.white,
+      BtnType.sci => Color(t.scientificLabelColor),
+      BtnType.num => Color(t.numberLabelColor),
+    };
+  }
+
+  BorderRadius _radius(ThemeSettings t) {
+    return switch (t.buttonShape) {
+      ButtonShape.round    => BorderRadius.circular(100),
+      ButtonShape.square   => BorderRadius.circular(4),
+      ButtonShape.squircle => BorderRadius.circular(widget.compact ? 10 : 16),
+      ButtonShape.pill     => BorderRadius.circular(50),
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
-    // compact mode: tighter padding, smaller radius, smaller font
-    final double radius = widget.compact ? 10 : 16;
-    final double pad    = widget.compact ? 2  : 4;
+    final theme = Provider.of<ThemeProvider>(context).current;
+    final double pad = widget.compact ? 2 : 4;
 
     double labelSize;
     if (widget.fontSize != null) {
-      labelSize = widget.fontSize!;
+      labelSize = widget.fontSize! * (theme.fontSize / 18.0);
     } else if (widget.compact) {
-      labelSize = widget.type == BtnType.sci ? 13 : 20;
+      labelSize = (widget.type == BtnType.sci ? 13 : 20) * (theme.fontSize / 18.0);
     } else {
-      labelSize = widget.type == BtnType.sci ? 17 : 28;
+      labelSize = (widget.type == BtnType.sci ? 17 : 28) * (theme.fontSize / 18.0);
     }
 
     return Padding(
@@ -90,19 +102,21 @@ class _CalcButtonState extends State<CalcButton>
           },
           child: Container(
             decoration: BoxDecoration(
-              color: _bg,
-              borderRadius: BorderRadius.circular(radius),
-              border: _border,
+              color: _bg(theme),
+              borderRadius: _radius(theme),
+              border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.20), width: 0.5),
             ),
             child: Center(
               child: Text(
                 widget.label,
                 style: TextStyle(
-                  color: _fg,
+                  color: _fg(theme),
                   fontSize: labelSize,
-                  fontWeight: FontWeight.w900,
+                  fontFamily: theme.fontFamily == "Roboto" ? null : theme.fontFamily,
+                  fontWeight: FontWeight.w700,
                   shadows: const [
-                    Shadow(color: Colors.white30, blurRadius: 2,
+                    Shadow(color: Colors.black45, blurRadius: 3,
                         offset: Offset(0, 1)),
                   ],
                 ),

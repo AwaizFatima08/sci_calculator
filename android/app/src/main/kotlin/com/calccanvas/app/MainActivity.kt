@@ -1,4 +1,4 @@
-package com.example.sci_calculator
+package com.calccanvas.app
 
 import io.flutter.embedding.android.FlutterActivity
 

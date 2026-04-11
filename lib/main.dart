@@ -1,27 +1,31 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
+import 'providers/theme_provider.dart';
 import 'screens/calculator_screen.dart';
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-  runApp(const SciCalculatorApp());
+
+  final themeProvider = ThemeProvider();
+  await themeProvider.init();
+
+  runApp(
+    ChangeNotifierProvider.value(
+      value: themeProvider,
+      child: const CalcCanvasApp(),
+    ),
+  );
 }
 
-class SciCalculatorApp extends StatelessWidget {
-  const SciCalculatorApp({super.key});
+class CalcCanvasApp extends StatelessWidget {
+  const CalcCanvasApp({super.key});
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Scientific Calculator',
+      title: 'CalcCanvas',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF1565C0),
-          brightness: Brightness.dark,
-        ),
-        useMaterial3: true,
-      ),
+      theme: ThemeData.dark(),
       home: const CalculatorScreen(),
     );
   }
