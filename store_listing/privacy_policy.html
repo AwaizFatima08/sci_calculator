@@ -1,0 +1,292 @@
+<title>CalcCanvas Privacy</title>
+<meta charset="UTF-8">
+<style>
+  :root {
+    --bg: #100c22;
+    --bg-panel: #17132e;
+    --border: #2c2650;
+    --text: #eae8f5;
+    --text-dim: #a9a3c9;
+    --text-faint: #726c96;
+    --accent: #ff9c3d;
+    --accent-dim: #c97a2e;
+    --ok: #34c759;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg: #f6f5fb;
+      --bg-panel: #ffffff;
+      --border: #e1ddf0;
+      --text: #1c1830;
+      --text-dim: #524c72;
+      --text-faint: #8b85ab;
+      --accent: #c9660a;
+      --accent-dim: #a6540a;
+      --ok: #1f8a3d;
+    }
+  }
+  :root[data-theme="light"] {
+    --bg: #f6f5fb;
+    --bg-panel: #ffffff;
+    --border: #e1ddf0;
+    --text: #1c1830;
+    --text-dim: #524c72;
+    --text-faint: #8b85ab;
+    --accent: #c9660a;
+    --accent-dim: #a6540a;
+    --ok: #1f8a3d;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "IBM Plex Sans", -apple-system, "Segoe UI", sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 64px 24px 96px;
+  }
+  .mark {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 40px;
+  }
+  .mark svg { flex-shrink: 0; }
+  .mark-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .mark-name {
+    font-family: "Sora", -apple-system, sans-serif;
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: -0.01em;
+  }
+  .mark-sub {
+    font-size: 0.78rem;
+    color: var(--text-faint);
+    font-variant-numeric: tabular-nums;
+  }
+
+  h1 {
+    font-family: "Sora", -apple-system, sans-serif;
+    font-weight: 700;
+    font-size: clamp(2rem, 5vw, 2.6rem);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    margin: 0 0 10px;
+  }
+  .dek {
+    color: var(--text-dim);
+    font-size: 1.05rem;
+    max-width: 46ch;
+    margin: 0 0 40px;
+  }
+
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 56px;
+  }
+  .summary-cell {
+    background: var(--bg-panel);
+    padding: 18px 16px;
+  }
+  .summary-cell .k {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-faint);
+    margin-bottom: 8px;
+  }
+  .summary-cell .v {
+    font-family: "Sora", sans-serif;
+    font-weight: 600;
+    font-size: 0.98rem;
+    color: var(--ok);
+  }
+
+  section { margin-bottom: 40px; }
+  section:last-of-type { margin-bottom: 0; }
+
+  h2 {
+    font-family: "Sora", -apple-system, sans-serif;
+    font-weight: 600;
+    font-size: 1.18rem;
+    letter-spacing: -0.01em;
+    margin: 0 0 6px;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  h2 .num {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.8rem;
+    color: var(--accent);
+    font-weight: 500;
+  }
+  section p, section li {
+    color: var(--text-dim);
+    font-size: 0.97rem;
+    max-width: 64ch;
+  }
+  section p { margin: 0 0 12px; }
+  section ul { margin: 0 0 12px; padding-left: 1.3em; }
+  section li { margin-bottom: 6px; }
+  code, .path {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.88em;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    padding: 1px 6px;
+    border-radius: 5px;
+    color: var(--text);
+  }
+  strong { color: var(--text); font-weight: 600; }
+
+  .permission-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 8px;
+    font-size: 0.92rem;
+  }
+  .permission-table th, .permission-table td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .permission-table th {
+    color: var(--text-faint);
+    font-weight: 500;
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .permission-table td:first-child {
+    font-family: "IBM Plex Mono", monospace;
+    color: var(--accent);
+    white-space: nowrap;
+    font-size: 0.84rem;
+  }
+  .permission-table td { color: var(--text-dim); }
+
+  footer {
+    margin-top: 64px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    color: var(--text-faint);
+    font-size: 0.85rem;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+</style>
+
+<div class="wrap">
+
+  <div class="mark">
+    <svg width="34" height="34" viewBox="0 0 34 34" fill="none">
+      <rect width="34" height="34" rx="9" fill="#2b2456"/>
+      <path d="M22 9c-3.5 0-6.2 2.2-7.4 5.2C13.4 17.6 10.5 20 7 20c3.5 3.6 8.7 4.4 12.6 1.9C23 19.7 24.8 15.6 24 12" stroke="url(#g)" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+      <text x="11.5" y="19.5" font-family="IBM Plex Mono, monospace" font-size="7.5" fill="#eae8f5" font-weight="600">+&#8722;</text>
+      <text x="11" y="25.5" font-family="IBM Plex Mono, monospace" font-size="6.5" fill="#eae8f5" font-weight="600">&#8805;&#215;</text>
+      <defs>
+        <linearGradient id="g" x1="7" y1="9" x2="24" y2="22">
+          <stop offset="0" stop-color="#33c2c7"/>
+          <stop offset="0.5" stop-color="#ff9c3d"/>
+          <stop offset="1" stop-color="#d94f8c"/>
+        </linearGradient>
+      </defs>
+    </svg>
+    <div class="mark-text">
+      <div class="mark-name">CalcCanvas</div>
+      <div class="mark-sub">Privacy Policy · v1.0.0</div>
+    </div>
+  </div>
+
+  <h1>Nothing you enter here ever leaves your phone.</h1>
+  <p class="dek">CalcCanvas is a scientific calculator with a customizable look. This page explains — plainly — what the app does and doesn't do with your data. Effective 11 September 2026.</p>
+
+  <div class="summary">
+    <div class="summary-cell">
+      <div class="k">Account required</div>
+      <div class="v">None</div>
+    </div>
+    <div class="summary-cell">
+      <div class="k">Data collected</div>
+      <div class="v">None</div>
+    </div>
+    <div class="summary-cell">
+      <div class="k">Network access</div>
+      <div class="v">None</div>
+    </div>
+  </div>
+
+  <section>
+    <h2><span class="num">01</span> What this app does</h2>
+    <p>CalcCanvas performs basic and scientific calculations, and lets you personalize its background, button colors, shapes, and fonts. Every calculation happens on your device. The app has no server, and — outside of the debug tooling Flutter itself uses while a developer is actively building the app — it never opens a network connection at all.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">02</span> Data we collect</h2>
+    <p>We don't collect any. There's no analytics SDK, no crash-reporting service, no advertising ID, no account system, and nothing is ever transmitted off your device. We — the developer — have no way to see your calculations, your settings, or anything else about how you use the app.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">03</span> What's stored, and where</h2>
+    <p>Two kinds of information live only in the app's private storage on your device, and are removed automatically if you uninstall the app:</p>
+    <ul>
+      <li><strong>Your customization settings</strong> — theme colors, button shape, opacity, font, and similar preferences — saved locally so they persist between sessions.</li>
+      <li><strong>A background image</strong>, only if you choose one — copied into the app's own private storage folder on your device. It is never uploaded anywhere.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="num">04</span> Permissions we ask for</h2>
+    <p>CalcCanvas requests exactly one category of permission, and only to support the background-customization feature:</p>
+    <table class="permission-table">
+      <tr><th>Permission</th><th>Why</th></tr>
+      <tr>
+        <td>Photos&nbsp;/&nbsp;media</td>
+        <td>Lets you pick an image from your gallery to use as the calculator's background. The picker runs entirely on-device — CalcCanvas never reads your photo library beyond the one image you actively select, and never uploads it.</td>
+      </tr>
+    </table>
+  </section>
+
+  <section>
+    <h2><span class="num">05</span> Children's privacy</h2>
+    <p>Because CalcCanvas collects no data from anyone, it doesn't knowingly collect data from children either. The app is a general-purpose calculator suitable for any age.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">06</span> Changes to this policy</h2>
+    <p>If this policy ever changes — for example, if a future version adds a feature that touches data handling — the effective date at the top of this page will be updated, and the change will be reflected in the app's Play Store listing.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">07</span> Contact</h2>
+    <p>Questions about this policy or the app can be sent to <a href="mailto:info@homilabs.org">info@homilabs.org</a>.</p>
+  </section>
+
+  <footer>
+    <span>CalcCanvas — Homi Labs</span>
+    <span>Effective 11 September 2026</span>
+  </footer>
+
+</div>

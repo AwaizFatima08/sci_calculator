@@ -14,12 +14,12 @@ class DisplayPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFF12122A),
+        color: Colors.white.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
@@ -27,12 +27,12 @@ class DisplayPanel extends StatelessWidget {
           Text(
             expression,
             textAlign: TextAlign.right,
-            maxLines: 2,
+            maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.4), fontSize: 15),
+                color: Colors.white.withValues(alpha: 0.7), fontSize: 14),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 4),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerRight,
@@ -40,7 +40,7 @@ class DisplayPanel extends StatelessWidget {
               display.isEmpty ? '0' : display,
               style: TextStyle(
                 color: display == 'Error' ? Colors.redAccent : Colors.white,
-                fontSize: 52,
+                fontSize: 44,
                 fontWeight: FontWeight.w300,
               ),
             ),
@@ -49,7 +49,7 @@ class DisplayPanel extends StatelessWidget {
             Text(
               '= $result',
               style: const TextStyle(
-                  color: Color(0xFF64B5F6), fontSize: 18),
+                  color: Color(0xFF90CAF9), fontSize: 16),
             ),
         ],
       ),

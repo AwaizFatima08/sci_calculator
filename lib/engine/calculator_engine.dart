@@ -104,7 +104,17 @@ class CalculatorEngine {
         .replaceAll('×', '*').replaceAll('÷', '/').replaceAll('−', '-')
         .replaceAll('π', math.pi.toString())
         .replaceAll(RegExp(r'(?<![a-z])e(?![a-z])'), math.e.toString());
-    return _Parser(e.trim(), angleMode).parse();
+    final parser = _Parser(e.trim(), angleMode);
+    final value = parser.parse();
+    // The grammar (AddSub -> MulDiv -> Pow -> Unary -> Primary) only
+    // consumes operators it recognizes and otherwise just stops — so a
+    // genuinely unrecognized trailing token (e.g. "2@3") was silently
+    // dropped instead of raising an error, returning a wrong-but-plausible
+    // result. Reject anything left unconsumed after a full parse.
+    if (parser.pos != parser.tokens.length) {
+      throw Exception('Unexpected token at position ${parser.pos}');
+    }
+    return value;
   }
 
   bool _isOperator(String s) => ['+','-','*','/','^','×','÷'].contains(s);
@@ -192,7 +202,7 @@ class _Parser {
       'floor': (x) => x.floorToDouble(),
       'ceil':  (x) => x.ceilToDouble(),
       'exp':   (x) => math.exp(x),
-      'fact':  (x) => _factorial(x.toInt()).toDouble(),
+      'fact':  (x) => _factorial(x.toInt()),
     };
 
     if (funcs.containsKey(tok)) {
@@ -213,9 +223,17 @@ class _Parser {
   double _fromRad(double x) =>
       angleMode == AngleMode.deg ? x * 180 / math.pi : x;
 
-  static int _factorial(int n) {
+  static double _factorial(int n) {
     if (n < 0) throw Exception('Negative factorial');
-    int r = 1;
+    // 171! already exceeds the max finite double, and Dart's native `int`
+    // is a fixed 64-bit type (not arbitrary precision) — computing in `int`
+    // would silently wrap around well before that. Compute in `double`
+    // instead (matches every other function in this table) and short-circuit
+    // past the point where the result is guaranteed to overflow, so a huge
+    // typed-in value (e.g. fact(999999999)) returns instantly instead of
+    // looping and blocking the UI thread.
+    if (n > 170) return double.infinity;
+    double r = 1;
     for (int i = 2; i <= n; i++) {
       r *= i;
     }

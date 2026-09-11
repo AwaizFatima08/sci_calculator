@@ -1,62 +1,35 @@
 import 'package:flutter/material.dart';
-import 'package:hive/hive.dart';
-
-part 'theme_settings.g.dart';
 
 enum ButtonShape { round, square, squircle, pill }
 
-@HiveType(typeId: 0)
-class ThemeSettings extends HiveObject {
+class ThemeSettings {
   // Background
-  @HiveField(0)
   String? backgroundImagePath;
-
-  @HiveField(1)
   double backgroundBlur;
-
-  @HiveField(2)
   int backgroundGradientIndex; // 0=none, 1=dark, 2=neon, 3=sunset, 4=ocean
 
   // Button Shape
-  @HiveField(3)
   int buttonShapeIndex; // maps to ButtonShape enum
 
   // Button Colors (stored as int = Color.value)
-  @HiveField(4)
   int numberButtonColor;
-
-  @HiveField(5)
   int operatorButtonColor;
-
-  @HiveField(6)
   int scientificButtonColor;
-
-  @HiveField(7)
   int equalButtonColor;
 
   // Button opacity (glass effect)
-  @HiveField(8)
   double buttonOpacity;
 
   // Label colors
-  @HiveField(9)
   int numberLabelColor;
-
-  @HiveField(10)
   int operatorLabelColor;
-
-  @HiveField(11)
   int scientificLabelColor;
 
   // Font
-  @HiveField(12)
   String fontFamily; // e.g. 'Roboto', 'Orbitron', 'Serif'
-
-  @HiveField(13)
   double fontSize;
 
   // Theme name (for saved presets)
-  @HiveField(14)
   String themeName;
 
   ThemeSettings({
@@ -76,6 +49,51 @@ class ThemeSettings extends HiveObject {
     this.fontSize = 18.0,
     this.themeName = 'Default',
   });
+
+  /// Returns a new instance with the given fields replaced. Used instead of
+  /// mutating fields in place so state consumers (e.g. Provider's `select`)
+  /// can detect exactly what changed rather than rebuilding on every update.
+  ThemeSettings copyWith({
+    String? backgroundImagePath,
+    bool clearBackgroundImage = false,
+    double? backgroundBlur,
+    int? backgroundGradientIndex,
+    int? buttonShapeIndex,
+    int? numberButtonColor,
+    int? operatorButtonColor,
+    int? scientificButtonColor,
+    int? equalButtonColor,
+    double? buttonOpacity,
+    int? numberLabelColor,
+    int? operatorLabelColor,
+    int? scientificLabelColor,
+    String? fontFamily,
+    double? fontSize,
+    String? themeName,
+  }) {
+    return ThemeSettings(
+      backgroundImagePath: clearBackgroundImage
+          ? null
+          : (backgroundImagePath ?? this.backgroundImagePath),
+      backgroundBlur: backgroundBlur ?? this.backgroundBlur,
+      backgroundGradientIndex:
+          backgroundGradientIndex ?? this.backgroundGradientIndex,
+      buttonShapeIndex: buttonShapeIndex ?? this.buttonShapeIndex,
+      numberButtonColor: numberButtonColor ?? this.numberButtonColor,
+      operatorButtonColor: operatorButtonColor ?? this.operatorButtonColor,
+      scientificButtonColor:
+          scientificButtonColor ?? this.scientificButtonColor,
+      equalButtonColor: equalButtonColor ?? this.equalButtonColor,
+      buttonOpacity: buttonOpacity ?? this.buttonOpacity,
+      numberLabelColor: numberLabelColor ?? this.numberLabelColor,
+      operatorLabelColor: operatorLabelColor ?? this.operatorLabelColor,
+      scientificLabelColor:
+          scientificLabelColor ?? this.scientificLabelColor,
+      fontFamily: fontFamily ?? this.fontFamily,
+      fontSize: fontSize ?? this.fontSize,
+      themeName: themeName ?? this.themeName,
+    );
+  }
 
   // Helper getters
   ButtonShape get buttonShape => ButtonShape.values[buttonShapeIndex];

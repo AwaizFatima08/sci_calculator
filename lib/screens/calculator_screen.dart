@@ -8,6 +8,7 @@ import '../engine/calculator_engine.dart';
 import '../providers/theme_provider.dart';
 import '../models/theme_settings.dart';
 import '../widgets/calc_button.dart';
+import '../widgets/display_panel.dart';
 import '../widgets/history_sheet.dart';
 
 class CalculatorScreen extends StatefulWidget {
@@ -59,7 +60,11 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
           SafeArea(
             child: Column(children: [
               _topBar(),
-              _displayPanel(),
+              DisplayPanel(
+                expression: _engine.expression,
+                display: _engine.display,
+                result: _engine.result,
+              ),
               const SizedBox(height: 4),
               _modeToggle(),
               const SizedBox(height: 4),
@@ -103,35 +108,6 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
     ];
     final idx = theme.backgroundGradientIndex.clamp(0, gradients.length - 1);
     return Container(decoration: BoxDecoration(gradient: gradients[idx]));
-  }
-
-  Widget _displayPanel() {
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
-      ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-        Text(_engine.expression, textAlign: TextAlign.right, maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 14)),
-        const SizedBox(height: 4),
-        FittedBox(
-          fit: BoxFit.scaleDown, alignment: Alignment.centerRight,
-          child: Text(_engine.display.isEmpty ? '0' : _engine.display,
-            style: TextStyle(
-              color: _engine.display == 'Error' ? Colors.redAccent : Colors.white,
-              fontSize: 44, fontWeight: FontWeight.w300)),
-        ),
-        if (_engine.result.isNotEmpty && _engine.result != _engine.display)
-          Text('= ${_engine.result}',
-              style: const TextStyle(color: Color(0xFF90CAF9), fontSize: 16)),
-      ]),
-    );
   }
 
   Widget _topBar() => Padding(
@@ -354,10 +330,17 @@ class _CustomizeOverlayState extends State<_CustomizeOverlay> {
                             label: 'Pick from Gallery',
                             onTap: () async {
                               final picker = ImagePicker();
+                              // Bound the decoded size so a large camera-original
+                              // photo can't blow up memory/jank when rendered
+                              // full-screen under a blur filter every frame.
                               final picked = await picker.pickImage(
-                                  source: ImageSource.gallery);
+                                source: ImageSource.gallery,
+                                maxWidth: 1920,
+                                maxHeight: 1920,
+                                imageQuality: 85,
+                              );
                               if (picked != null && mounted) {
-                                tp.setBackgroundImage(picked.path);
+                                await tp.setBackgroundImageFile(File(picked.path));
                               }
                             },
                           ),
@@ -366,7 +349,7 @@ class _CustomizeOverlayState extends State<_CustomizeOverlay> {
                             _actionBtn(
                               icon: Icons.hide_image_rounded,
                               label: 'Remove',
-                              onTap: () => tp.setBackgroundImage(null),
+                              onTap: () => tp.clearBackgroundImage(),
                               color: Colors.redAccent,
                             ),
                         ]),

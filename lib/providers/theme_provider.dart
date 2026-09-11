@@ -1,4 +1,6 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/theme_settings.dart';
 
@@ -83,22 +85,108 @@ class ThemeProvider extends ChangeNotifier {
     await _save();
   }
 
-  void setBackgroundImage(String? path) {
-    _current.backgroundImagePath = path == '' ? null : path;
+  /// Copies [pickedFile] into this app's own documents directory (so it
+  /// survives OS cache clears, unlike the volatile path image_picker
+  /// returns) and deletes the previous background file, if any.
+  Future<void> setBackgroundImageFile(File pickedFile) async {
+    final oldPath = _current.backgroundImagePath;
+    final docsDir = await getApplicationDocumentsDirectory();
+    final backgroundsDir = Directory('${docsDir.path}/backgrounds');
+    if (!await backgroundsDir.exists()) {
+      await backgroundsDir.create(recursive: true);
+    }
+    final ext = pickedFile.path.contains('.')
+        ? pickedFile.path.split('.').last
+        : 'jpg';
+    final newPath =
+        '${backgroundsDir.path}/bg_${DateTime.now().millisecondsSinceEpoch}.$ext';
+    await pickedFile.copy(newPath);
+
+    _current = _current.copyWith(backgroundImagePath: newPath);
+    await _save();
+    await _deleteFileIfExists(oldPath);
+  }
+
+  Future<void> clearBackgroundImage() async {
+    final oldPath = _current.backgroundImagePath;
+    _current = _current.copyWith(clearBackgroundImage: true);
+    await _save();
+    await _deleteFileIfExists(oldPath);
+  }
+
+  Future<void> _deleteFileIfExists(String? path) async {
+    if (path == null || path.isEmpty) return;
+    try {
+      final f = File(path);
+      if (await f.exists()) await f.delete();
+    } catch (_) {
+      // Best-effort cleanup only — a failed delete just leaves an orphaned
+      // file behind, it doesn't affect correctness.
+    }
+  }
+
+  void setBlur(double v) {
+    _current = _current.copyWith(backgroundBlur: v);
     _save();
   }
 
-  void setBlur(double v)          { _current.backgroundBlur = v;          _save(); }
-  void setButtonShape(int v)      { _current.buttonShapeIndex = v;        _save(); }
-  void setButtonOpacity(double v) { _current.buttonOpacity = v;           _save(); }
-  void setFontFamily(String v)    { _current.fontFamily = v;              _save(); }
-  void setFontSize(double v)      { _current.fontSize = v;                _save(); }
+  void setButtonShape(int v) {
+    _current = _current.copyWith(buttonShapeIndex: v);
+    _save();
+  }
 
-  void setNumberButtonColor(Color c)    { _current.numberButtonColor = c.value;    _save(); }
-  void setOperatorButtonColor(Color c)  { _current.operatorButtonColor = c.value;  _save(); }
-  void setScientificButtonColor(Color c){ _current.scientificButtonColor = c.value;_save(); }
-  void setEqualButtonColor(Color c)     { _current.equalButtonColor = c.value;     _save(); }
-  void setNumberLabelColor(Color c)     { _current.numberLabelColor = c.value;     _save(); }
-  void setOperatorLabelColor(Color c)   { _current.operatorLabelColor = c.value;   _save(); }
-  void setScientificLabelColor(Color c) { _current.scientificLabelColor = c.value; _save(); }
+  void setButtonOpacity(double v) {
+    _current = _current.copyWith(buttonOpacity: v);
+    _save();
+  }
+
+  void setFontFamily(String v) {
+    _current = _current.copyWith(fontFamily: v);
+    _save();
+  }
+
+  void setFontSize(double v) {
+    _current = _current.copyWith(fontSize: v);
+    _save();
+  }
+
+  void setBackgroundGradientIndex(int v) {
+    _current = _current.copyWith(backgroundGradientIndex: v);
+    _save();
+  }
+
+  void setNumberButtonColor(Color c) {
+    _current = _current.copyWith(numberButtonColor: c.value);
+    _save();
+  }
+
+  void setOperatorButtonColor(Color c) {
+    _current = _current.copyWith(operatorButtonColor: c.value);
+    _save();
+  }
+
+  void setScientificButtonColor(Color c) {
+    _current = _current.copyWith(scientificButtonColor: c.value);
+    _save();
+  }
+
+  void setEqualButtonColor(Color c) {
+    _current = _current.copyWith(equalButtonColor: c.value);
+    _save();
+  }
+
+  void setNumberLabelColor(Color c) {
+    _current = _current.copyWith(numberLabelColor: c.value);
+    _save();
+  }
+
+  void setOperatorLabelColor(Color c) {
+    _current = _current.copyWith(operatorLabelColor: c.value);
+    _save();
+  }
+
+  void setScientificLabelColor(Color c) {
+    _current = _current.copyWith(scientificLabelColor: c.value);
+    _save();
+  }
 }

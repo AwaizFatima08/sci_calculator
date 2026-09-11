@@ -47,6 +47,16 @@ class _CalcButtonState extends State<CalcButton>
     super.dispose();
   }
 
+  double _labelSize(ThemeSettings t) {
+    if (widget.fontSize != null) {
+      return widget.fontSize! * (t.fontSize / 18.0);
+    } else if (widget.compact) {
+      return (widget.type == BtnType.sci ? 13 : 20) * (t.fontSize / 18.0);
+    } else {
+      return (widget.type == BtnType.sci ? 17 : 28) * (t.fontSize / 18.0);
+    }
+  }
+
   Color _bg(ThemeSettings t) {
     final base = switch (widget.type) {
       BtnType.op  => Color(t.operatorButtonColor),
@@ -79,17 +89,16 @@ class _CalcButtonState extends State<CalcButton>
 
   @override
   Widget build(BuildContext context) {
-    final theme = Provider.of<ThemeProvider>(context).current;
+    // Select only the resolved visuals this specific button needs, as a
+    // Dart record (structurally comparable), so a theme change elsewhere
+    // (e.g. dragging an unrelated slider) doesn't rebuild every button on
+    // screen — only the ones whose own rendered output actually changed.
+    final (bg, fg, radius, labelSize, fontFamily) = context.select<
+        ThemeProvider, (Color, Color, BorderRadius, double, String)>((tp) {
+      final t = tp.current;
+      return (_bg(t), _fg(t), _radius(t), _labelSize(t), t.fontFamily);
+    });
     final double pad = widget.compact ? 2 : 4;
-
-    double labelSize;
-    if (widget.fontSize != null) {
-      labelSize = widget.fontSize! * (theme.fontSize / 18.0);
-    } else if (widget.compact) {
-      labelSize = (widget.type == BtnType.sci ? 13 : 20) * (theme.fontSize / 18.0);
-    } else {
-      labelSize = (widget.type == BtnType.sci ? 17 : 28) * (theme.fontSize / 18.0);
-    }
 
     return Padding(
       padding: EdgeInsets.all(pad),
@@ -102,8 +111,8 @@ class _CalcButtonState extends State<CalcButton>
           },
           child: Container(
             decoration: BoxDecoration(
-              color: _bg(theme),
-              borderRadius: _radius(theme),
+              color: bg,
+              borderRadius: radius,
               border: Border.all(
                   color: Colors.white.withValues(alpha: 0.20), width: 0.5),
             ),
@@ -111,9 +120,9 @@ class _CalcButtonState extends State<CalcButton>
               child: Text(
                 widget.label,
                 style: TextStyle(
-                  color: _fg(theme),
+                  color: fg,
                   fontSize: labelSize,
-                  fontFamily: theme.fontFamily == "Roboto" ? null : theme.fontFamily,
+                  fontFamily: fontFamily == "Roboto" ? null : fontFamily,
                   fontWeight: FontWeight.w700,
                   shadows: const [
                     Shadow(color: Colors.black45, blurRadius: 3,
