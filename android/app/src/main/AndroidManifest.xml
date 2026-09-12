@@ -1,8 +1,20 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-<!-- Image picker permissions -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+<!-- Image picker permissions.
+     READ_MEDIA_IMAGES/READ_MEDIA_VIDEO are explicitly excluded (not just
+     omitted) because image_picker_android's own manifest declares them
+     unconditionally; without the tools:node="remove" override they'd still
+     end up in the merged manifest. We only ever pick a single background
+     image via the system Photo Picker (ACTION_PICK_IMAGES on API 33+, the
+     Play-services-backed picker below that), which needs no runtime
+     permission at all. Play policy requires apps not declare the broad
+     media permissions when the system picker alone covers the feature.
+     READ_EXTERNAL_STORAGE stays as a legacy (up to API 32) fallback for
+     devices too old for the Photo Picker backport. -->
 <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
     android:maxSdkVersion="32"/>
-<uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
+<uses-permission android:name="android.permission.READ_MEDIA_IMAGES" tools:node="remove"/>
+<uses-permission android:name="android.permission.READ_MEDIA_VIDEO" tools:node="remove"/>
     <application
         android:label="CalcCanvas"
         android:name="${applicationName}"
